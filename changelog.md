@@ -1,5 +1,9 @@
 # Changelog
 
+- 模块管理页（Web UI）基于 [miuix-vue](https://github.com/YuKongA/miuix-vue) 重构：改用 Vue 3 + TypeScript 组件化实现，界面从 Material Design 3 换成 miuix 设计语言，保留全部功能（服务控制、配置保存、订阅源增删改与应用、日志查看、维护工具、bcrypt 密码计算）；产物为单个 IIFE 文件，兼容较旧的管理器 WebView
+- Rebuilt the module web UI on [miuix-vue](https://github.com/YuKongA/miuix-vue): now a componentized Vue 3 + TypeScript app with the miuix design language instead of Material Design 3, keeping every feature (service control, configuration saving, subscription management and apply, log viewer, maintenance tools, bcrypt password calculator). The bundle is a single IIFE file, so older manager WebViews keep working
+- WebUI 源码迁移到 `webui/` 目录，构建产物输出到 `src/webroot/`；产物不入库，`pack.sh` / `pack.ps1` / CI 会先构建再打包，缺少产物时直接报错而不是打出无管理页的模块
+- The WebUI sources moved to `webui/` and the build output goes to `src/webroot/`. The output is not committed; `pack.sh` / `pack.ps1` / CI build it first and fail fast when it is missing instead of shipping a module without a web UI
 - 修复订阅页无法读取现有订阅源的问题：`filters:` 后不带值（块序列写法）被误判为空列表，导致刷新后列表为空，且新增订阅时会覆盖掉原有条目
 - Fixed the subscription page failing to read existing sources: a bare `filters:` line (block-sequence style) was mistaken for an empty list, so the list showed empty after a refresh and adding a new source overwrote the existing entries
 - 修复开关打开时滑块停在中部的问题，滑块现在按 MD3 规范停在轨道末端

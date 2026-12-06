@@ -28,6 +28,20 @@ jobs:
             exit 1
           fi
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: webui/package-lock.json
+
+      - name: Build WebUI
+        working-directory: webui
+        run: |
+          set -euo pipefail
+          npm ci
+          npm run build
+
       - name: Pack both architectures
         shell: bash
         run: bash pack.sh all

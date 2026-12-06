@@ -17,6 +17,15 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
 CACHE_DIR="$SCRIPT_DIR/cache"
 SRC_DIR="$SCRIPT_DIR/src"
 
+# webroot 是 webui/ 的构建产物，不入库（见 .gitignore）。缺失时直接失败，
+# 避免打出一个没有管理页的模块包——那种包装上去只能靠命令行改配置。
+if [ ! -f "$SRC_DIR/webroot/index.html" ] || [ ! -f "$SRC_DIR/webroot/assets/app.js" ]; then
+  echo "错误：未找到 WebUI 构建产物 $SRC_DIR/webroot/index.html" >&2
+  echo "请先在 webui/ 目录执行：  npm ci && npm run build" >&2
+  echo "(WebUI 源码在 webui/，构建产物输出到 src/webroot/，不随仓库提交)" >&2
+  exit 1
+fi
+
 ARCHS_REQUESTED="${1:-all}"
 
 case "$ARCHS_REQUESTED" in

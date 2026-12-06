@@ -1,0 +1,319 @@
+/* 全局布局与少量补充样式。
+ *
+ * 颜色 / 圆角 / 字号全部来自 miuix-vue 的 CSS 变量（--m-color-* 等），
+ * 这里只负责页面骨架、清单间距以及组件库不提供的元素（日志面板）。
+ */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  /* 与 miuix 示例保持一致的系统字体栈；不引入外部字体，保证纯离线可用 */
+  font-family:
+    'MiSans VF',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    'Helvetica Neue',
+    sans-serif;
+  background: var(--m-color-background);
+  color: var(--m-color-on-background);
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app {
+  height: 100%;
+}
+
+/* ---------------------------------------------------------------- 页面骨架 */
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--m-color-surface);
+}
+
+/* 滚动区占据顶栏与底部导航之间的全部空间（flex + min-height:0） */
+.app__body {
+  flex: 1;
+  min-height: 0;
+  /* 让滚动条避开吸顶的 52px 顶栏；该变量由 MiuixScrollArea 读取 */
+  --m-scroll-area-inset-top: 52px;
+}
+
+.app__body,
+.app .m-navigation-bar {
+  background: var(--m-color-surface);
+}
+
+.app__bottom {
+  flex: none;
+  z-index: 10;
+  /* 全面屏底部安全区，避免导航条压在系统手势区上 */
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: var(--m-color-surface);
+}
+
+/* 顶栏前的状态圆点 */
+.app__status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin: 0 6px 0 16px;
+  border-radius: 50%;
+  background: var(--m-color-on-surface-variant-summary);
+  flex: none;
+}
+
+.app__status-dot--running {
+  background: var(--m-color-primary);
+}
+
+.app__status-dot--stopped {
+  background: var(--m-color-error);
+}
+
+/* ------------------------------------------------------------------ 通用 */
+
+/* 卡片统一左右 12px 的边距，和 miuix 示例一致 */
+.page-card {
+  margin: 0 12px 12px;
+}
+
+/* 卡片内的纯文本块（说明、提示） */
+.page-block {
+  padding: 0 12px;
+  margin-bottom: 12px;
+}
+
+/* 无卡片包裹的分组小标题 */
+.page-group {
+  margin: 0 12px 12px;
+}
+
+.m-text {
+  word-break: break-word;
+}
+
+/* 说明文字统一用次要前景色，避免每处都传 color */
+.hint {
+  color: var(--m-color-on-surface-variant-summary);
+}
+
+/* 卡片内按钮行 */
+.btn-row {
+  display: flex;
+  gap: 12px;
+  padding: 12px;
+  flex-wrap: wrap;
+}
+
+.btn-row > * {
+  flex: 1;
+  min-width: 96px;
+}
+
+/* ------------------------------------------------------------- 订阅列表行 */
+
+.filter-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 0 0;
+}
+
+.filter-row__tag {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--m-color-tertiary-container);
+  color: var(--m-color-on-tertiary-container);
+  font-size: 11px;
+  line-height: 1;
+  flex: none;
+}
+
+.filter-row__tag--allow {
+  background: var(--m-color-secondary-variant);
+  color: var(--m-color-on-secondary-variant);
+}
+
+/* 选择预设订阅源的横向 chip 行 */
+.chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 4px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--m-radius-full);
+  background: var(--m-color-secondary-container);
+  color: var(--m-color-on-secondary-container);
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: opacity 120ms linear;
+}
+
+.chip:active {
+  opacity: 0.7;
+}
+
+/* --------------------------------------------------------------- 日志面板 */
+
+.log-panel {
+  box-sizing: border-box;
+  height: 52vh;
+  min-height: 200px;
+  overflow-y: auto;
+  padding: 16px;
+  border-radius: var(--m-radius-md);
+  background: var(--m-color-surface-container);
+  color: var(--m-color-on-surface-container);
+  font-family: ui-monospace, 'Cascadia Mono', Menlo, monospace;
+  font-size: 11.5px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-all;
+  overscroll-behavior: contain;
+}
+
+.log-panel__empty {
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--m-color-on-surface-container-variant);
+}
+
+.log-time {
+  color: var(--m-color-on-surface-container-variant);
+}
+
+.log-info {
+  color: var(--m-color-primary);
+}
+
+.log-warn {
+  color: #c08a00;
+}
+
+.log-error {
+  color: var(--m-color-error);
+}
+
+/* 未应用的更改提示条 */
+.apply-bar {
+  position: sticky;
+  bottom: 8px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 12px 12px;
+  padding: 8px 8px 8px 16px;
+  border-radius: var(--m-radius-md);
+  background: var(--m-color-surface-container-high);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);
+}
+
+.apply-bar__text {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--m-color-on-surface-container-high);
+}
+
+/* --------------------------------------------------------- 原生密码输入框 */
+
+/* MiuixInput 固定 type="text"，密码框需要 type="password"。
+ * 这里复用同一套视觉 token，保证与组件库的输入框外观一致。 */
+.pw-field {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  width: 100%;
+  border-radius: var(--m-radius-md);
+  background: var(--m-color-secondary-container);
+  cursor: text;
+}
+
+.pw-field__label {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+  color: var(--m-color-on-secondary-container);
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 1.2;
+  pointer-events: none;
+  transition:
+    top 120ms linear,
+    font-size 120ms linear;
+}
+
+/* 有内容或聚焦时标签上浮并缩小（与 MiuixInput 的浮动标签一致） */
+.pw-field--floating .pw-field__label {
+  top: 8px;
+  font-size: 10px;
+}
+
+.pw-field__input {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 24px 16px 8px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--m-color-on-background);
+  font-family: inherit;
+  font-size: var(--m-text-main-size);
+  line-height: 1.2;
+  caret-color: var(--m-color-primary);
+}
+
+.pw-field:focus-within {
+  box-shadow: inset 0 0 0 2px var(--m-color-primary);
+}
+
+/* 密码表单的字段间距 */
+.pw-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 12px;
+}
+
+/* 进度行 */
+.pw-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px 12px;
+  color: var(--m-color-on-surface-container-variant);
+  font-size: 13px;
+}
+
+/* -------------------------------------------------- 旧内核兼容（dvh 回退） */
+
+/* miuix-vue 的 Dialog 在小屏形态用 calc(100dvh - 24px) 限制高度。dvh 需要
+ * Chrome 108+，较旧的 KernelSU / APatch WebView 会直接忽略该声明，导致弹窗
+ * 高度失控。这里用 vh 补一条等价规则（后写的优先，支持 dvh 的内核仍走上面
+ * 那条），代价是在地址栏收放时高度略有偏差，可以接受。 */
+.m-dialog__content--bottom {
+  max-height: calc(100vh - 24px);
+}

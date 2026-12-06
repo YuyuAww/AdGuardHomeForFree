@@ -11,6 +11,17 @@ if (-Not (Test-Path -Path $CacheDir)) {
   New-Item -Path $CacheDir -ItemType Directory
 }
 
+# webroot 是 webui/ 的构建产物，不入库（见 .gitignore）。缺失时直接失败，
+# 避免打出一个没有管理页的模块包。
+$WebrootIndex = "$PSScriptRoot\src\webroot\index.html"
+$WebrootApp = "$PSScriptRoot\src\webroot\assets\app.js"
+if (-Not (Test-Path -Path $WebrootIndex) -or -Not (Test-Path -Path $WebrootApp)) {
+  Write-Host "错误：未找到 WebUI 构建产物 src\webroot\index.html" -ForegroundColor Red
+  Write-Host "请先在 webui\ 目录执行：npm ci; npm run build"
+  Write-Host "(WebUI 源码在 webui\，构建产物输出到 src\webroot\，不随仓库提交)"
+  exit 1
+}
+
 # 下载文件，有缓存时不再下载
 Write-Host "Downloading AdGuardHome..."
 foreach ($url in $UrlWitchCachePath.Keys) {

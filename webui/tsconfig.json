@@ -1,0 +1,38 @@
+{
+  "compilerOptions": {
+    "target": "ES2020",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "lib": ["ES2020", "DOM", "DOM.Iterable"],
+    "types": ["vite/client", "node"],
+
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noImplicitOverride": true,
+
+    "noEmit": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": false,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "useDefineForClassFields": true,
+
+    "jsx": "preserve",
+    "allowJs": true,
+    "checkJs": false,
+
+    "baseUrl": ".",
+    "paths": {
+      "@/*": ["src/*"],
+      // miuix-vue 0.1.1 的 package.json 把 types 指向 dist/index.d.ts，但产物实际
+      // 在 dist/src/index.d.ts。这里直接把类型解析到真实位置，运行时仍走包导出。
+      "miuix-vue": ["node_modules/miuix-vue/dist/src/index.d.ts"],
+      "miuix-vue/icons": ["node_modules/miuix-vue/dist/src/icons/extended/icons.d.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "src/**/*.js", "src/**/*.vue", "vite.config.ts"]
+}

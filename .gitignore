@@ -1,1 +1,16 @@
 cache/
+node_modules/
+.npm-cache/
+.npm-probe.txt
+.npm-install.txt
+.npm-reinstall.txt
+.npm-reinstall2.txt
+.npm-jsdom.txt
+.npm-p*.txt
+.tc.txt
+.build.txt
+.smoke.txt
+.devserver.txt
+
+# WebUI 构建产物：由 webui/ 生成到 src/webroot/，不入库
+src/webroot/

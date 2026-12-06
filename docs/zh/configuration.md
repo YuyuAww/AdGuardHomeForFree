@@ -26,7 +26,7 @@
 - **维护工具**：支持一键导出调试日志，并可直接调用系统文件查看器打开生成的 `debug.log`。
 - **密码计算**：在“密码计算”分页中把明文密码转换为 `AdGuardHome.yaml` 所需的 bcrypt 哈希，可一键复制或直接写回配置文件（写入前自动备份为 `.bak`，写入后需重启核心才会生效）。该分页自模块版本 `20261016`（versionCode 54）起提供。
 
-管理页采用 Material Design 3 风格，底部为分页导航（设置 / 订阅 / 日志 / 工具 / 密码），并随系统自动切换浅色与深色主题。
+管理页基于 [miuix-vue](https://github.com/YuKongA/miuix-vue)（Vue 3 + TypeScript）实现，采用 miuix 设计语言，底部为分页导航（设置 / 订阅 / 日志 / 工具 / 密码），并随系统自动切换浅色与深色主题。
 
 如果你更倾向于使用独立 App 管理 AdGuardHome 核心，可以尝试使用 [AdGuard Home Manager](https://github.com/JGeek00/adguard-home-manager) 应用。
 

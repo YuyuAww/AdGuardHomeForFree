@@ -26,7 +26,7 @@ In the module web UI you can:
 - **Maintenance**: export a debug bundle with one tap and open the generated `debug.log` with the system file viewer.
 - **Password calculator**: turn a plaintext password into the bcrypt hash required by `AdGuardHome.yaml`; copy it or write it back to the config file (a `.bak` backup is created first, and the core must be restarted for it to take effect). Available since module version `20261016` (versionCode 54).
 
-The web UI follows Material Design 3, uses a bottom navigation bar (Settings / Sources / Logs / Tools / Password) and follows the system light or dark theme.
+The web UI is built with [miuix-vue](https://github.com/YuKongA/miuix-vue) (Vue 3 + TypeScript), follows the miuix design language, uses a bottom navigation bar (Settings / Sources / Logs / Tools / Password) and follows the system light or dark theme.
 
 If you prefer a standalone app to manage the AdGuardHome core, try [AdGuard Home Manager](https://github.com/JGeek00/adguard-home-manager).
 

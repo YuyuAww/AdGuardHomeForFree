@@ -11,7 +11,7 @@ For developers. Regular users should start at the [documentation index](../index
 ├── src/                  # module sources (mapped to the ZIP root when packing)
 │   ├── bin/              # AdGuardHome.yaml and other runtime files
 │   ├── scripts/          # tool.sh / iptables.sh / inotify.sh / debug.sh / filters.sh / base.sh
-│   ├── webroot/          # module web UI (Material Design 3)
+│   ├── webroot/          # module web UI build output (generated from webui/, not committed)
 │   ├── customize.sh      # installer (keep/backup logic for config files)
 │   ├── service.sh        # boot service
 │   ├── action.sh         # root manager action button
@@ -19,6 +19,14 @@ For developers. Regular users should start at the [documentation index](../index
 │   ├── settings.conf     # module configuration
 │   ├── module.prop       # module metadata
 │   └── META-INF/         # installer
+├── webui/                # module web UI sources (Vue 3 + miuix-vue + TypeScript)
+│   ├── src/
+│   │   ├── lib/          # command execution, YAML parsing, bcrypt, log highlighting (no UI)
+│   │   ├── composables/  # status, settings, subscriptions, logs, password logic
+│   │   ├── views/        # five tabs: Settings / Sources / Logs / Tools / Password
+│   │   └── components/   # subscription editor, confirm dialog, ...
+│   ├── scripts/smoke.mjs # smoke test that renders the build output with jsdom
+│   └── vite.config.ts    # outputs to ../src/webroot as a single IIFE file
 ├── docs/                 # user documentation (index.md is the entry, zh/ and en/ hold each language)
 ├── cache/                # packaging cache and output (git-ignored)
 ├── pack.ps1              # Windows packaging script
@@ -27,9 +35,31 @@ For developers. Regular users should start at the [documentation index](../index
 └── changelog.md          # current release notes (also used as the Release body)
 ```
 
+## Building the module web UI
+
+The web UI sources live in `webui/` and the build output goes to `src/webroot/`. The output is **not committed** (see `.gitignore`), so build it before packaging:
+
+```shell
+cd webui
+npm ci            # first run or after dependency changes; npm install also works
+npm run build     # writes ../src/webroot
+```
+
+Other commands:
+
+```shell
+npm run dev         # local development in a browser (command stubs included, no root needed)
+npm run type-check  # vue-tsc type check
+node scripts/smoke.mjs   # render the build output with jsdom and check it mounts
+```
+
+`npm run dev` works in a plain browser without KernelSU / APatch: dev mode installs a fixed-output command stub (`src/lib/dev-mock.ts`) purely for rendering, and never writes any file.
+
+> The build output is deliberately a single IIFE file referenced by relative paths: manager WebViews load the page in various ways, and an ES module is rejected by CORS under `file://` or strict origins. See the comments in `webui/vite.config.ts`.
+
 ## Local packaging
 
-`pack.ps1` (Windows) and `pack.sh` (Linux / macOS / CI) do the same thing: download and cache the latest AdGuardHome, then pack it together with `src/` into a module ZIP. CI reuses `pack.sh`.
+`pack.ps1` (Windows) and `pack.sh` (Linux / macOS / CI) do the same thing: download and cache the latest AdGuardHome, then pack it together with `src/` into a module ZIP. CI reuses `pack.sh`. Both check that `src/webroot/index.html` exists first and abort with an error when it is missing, so a module without a web UI can never be shipped.
 
 Windows (requires 7-Zip; the script calls `C:\Program Files\7-Zip\7z.exe`):
 

@@ -1,0 +1,29 @@
+{
+  "name": "agh-webui",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "AdGuardHomeForFree 模块管理页（Vue 3 + miuix-vue），构建产物输出到 ../src/webroot",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "type-check": "vue-tsc --noEmit",
+    "smoke": "node scripts/smoke.mjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "miuix-vue": "0.1.1",
+    "motion-v": "^2.13.0",
+    "vue": "^3.5.47"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.8",
+    "vue-tsc": "^3.4.0"
+  },
+  "engines": {
+    "node": ">=20.19.0"
+  }
+}

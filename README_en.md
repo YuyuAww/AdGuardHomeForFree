@@ -25,7 +25,7 @@ Follow our channel for the latest news, or join our group for discussion!
 - Optionally forward local DNS requests to the local AdGuardHome server
 - Filter ads using [AWAvenue-Ads-Rule](https://github.com/TG-Twilight/AWAvenue-Ads-Rule) for lightweight, power-saving, and fewer false positives
 - Access the AdGuardHome web UI from <http://127.0.0.1:3000>, supporting query statistics, modifying DNS upstream servers, and custom rules, etc.
-- The module web UI follows Material Design 3 and covers start/stop, logs, maintenance, the password calculator, and managing custom filter-list subscriptions with one-tap apply
+- The module web UI is built with [miuix-vue](https://github.com/YuKongA/miuix-vue) and covers start/stop, logs, maintenance, the password calculator, and managing custom filter-list subscriptions with one-tap apply
 
 ## Quick Start
 

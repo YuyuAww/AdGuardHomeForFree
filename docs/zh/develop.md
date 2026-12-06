@@ -11,7 +11,7 @@
 ├── src/                  # 模块源码（打包时映射到 ZIP 根目录）
 │   ├── bin/              # AdGuardHome.yaml 与其它运行所需文件
 │   ├── scripts/          # tool.sh / iptables.sh / inotify.sh / debug.sh / filters.sh / base.sh
-│   ├── webroot/          # 模块管理页 (MD3 Web UI)
+│   ├── webroot/          # 模块管理页构建产物（由 webui/ 生成，不入库）
 │   ├── customize.sh      # 安装脚本（含保留/备份配置逻辑）
 │   ├── service.sh        # 开机启动
 │   ├── action.sh         # root 管理器 action 按钮
@@ -19,6 +19,14 @@
 │   ├── settings.conf     # 模块配置
 │   ├── module.prop       # 模块信息
 │   └── META-INF/         # 安装器
+├── webui/                # 模块管理页源码（Vue 3 + miuix-vue + TypeScript）
+│   ├── src/
+│   │   ├── lib/          # 命令执行、YAML 解析、bcrypt、日志高亮等无 UI 逻辑
+│   │   ├── composables/  # 状态、设置、订阅、日志、密码的业务逻辑
+│   │   ├── views/        # 五个分页：设置 / 订阅 / 日志 / 工具 / 密码
+│   │   └── components/   # 订阅编辑弹窗、确认框等复用组件
+│   ├── scripts/smoke.mjs # 构建产物冒烟测试（jsdom 渲染校验）
+│   └── vite.config.ts    # 产物输出到 ../src/webroot，单文件 IIFE
 ├── docs/                 # 用户文档（index.md 为索引，zh/ 与 en/ 分别为中英文）
 ├── cache/                # 打包缓存与输出（已被 .gitignore 忽略）
 ├── pack.ps1              # Windows 打包脚本
@@ -27,9 +35,31 @@
 └── changelog.md          # 当前版本的更新说明（同时作为 Release 正文）
 ```
 
+## 构建模块管理页
+
+管理页源码在 `webui/`，构建产物输出到 `src/webroot/`，产物**不随仓库提交**（见 `.gitignore`），因此打包前必须先构建：
+
+```shell
+cd webui
+npm ci            # 首次或依赖变动时使用；也可用 npm install
+npm run build     # 产物写入 ../src/webroot
+```
+
+其他命令：
+
+```shell
+npm run dev         # 本地开发，浏览器直接打开（内置命令替身，无需 root 环境）
+npm run type-check  # vue-tsc 类型检查
+node scripts/smoke.mjs   # 用 jsdom 执行构建产物，校验页面能否正常挂载
+```
+
+`npm run dev` 在没有 KernelSU / APatch 注入的普通浏览器里也能用：开发模式会注入一份固定输出的命令替身（`src/lib/dev-mock.ts`），只用于渲染校验，不会写任何文件。
+
+> 管理页刻意保持「单文件 IIFE + 相对路径」的产物形态：管理器 WebView 的加载方式不固定，ES module 在 `file://` 或严格来源下会被 CORS 拒绝执行。详见 `webui/vite.config.ts` 中的注释。
+
 ## 本地打包
 
-`pack.ps1`（Windows）与 `pack.sh`（Linux / macOS / CI）逻辑一致：下载并缓存最新版 AdGuardHome，与 `src/` 一起打包成模块 ZIP，CI 打包同样复用 `pack.sh`。
+`pack.ps1`（Windows）与 `pack.sh`（Linux / macOS / CI）逻辑一致：下载并缓存最新版 AdGuardHome，与 `src/` 一起打包成模块 ZIP，CI 打包同样复用 `pack.sh`。两者都会先检查 `src/webroot/index.html` 是否存在，缺失时直接报错退出，避免打出没有管理页的模块包。
 
 Windows（需要已安装 7-Zip，脚本会调用 `C:\Program Files\7-Zip\7z.exe`）：
 
