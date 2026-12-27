@@ -23,6 +23,7 @@
 - **服务控制**：支持一键“启动 / 停止”核心服务，并显示命令输出。
 - **日志查看**：内置实时高亮的“核心日志”与“模块运行历史”查看器。
 - **维护工具**：支持一键导出调试日志，并可直接调用系统文件查看器打开生成的 `debug.log`。
+- **订阅源管理**：在“订阅源”分页直接增删改 `AdGuardHome.yaml` 中的拦截规则（`filters`）与白名单（`whitelist_filters`）订阅，支持单条启用/停用、编辑与删除；“常用规则源”可一键填入内置的常用规则地址。点“应用”后会先停止核心、把配置备份为 `AdGuardHome.yaml.bak`、写入新订阅并重启核心，若核心未能启动则自动还原备份
 - **密码计算**：在“密码计算”分页中把明文密码转换为 `AdGuardHome.yaml` 所需的 bcrypt 哈希，可一键复制或直接写回配置文件（写入前自动备份为 `.bak`，写入后需重启核心才会生效）。该分页自模块版本 `20261016`（versionCode 54）起提供。
 
 如果你更倾向于使用独立 App 管理 AdGuardHome 核心，可以尝试使用 [AdGuard Home Manager](https://github.com/JGeek00/adguard-home-manager) 应用。
@@ -51,7 +52,7 @@ IPv6 DNS 自动处理：检测到 `ip6tables` NAT `REDIRECT` 且 AdGuardHome 正
 模块的文件结构主要分为以下两个目录：
 
 - **`/data/adb/agh`**：包含 AdGuardHome 的核心文件，包括二进制文件、工具脚本和配置文件。
-- **`/data/adb/modules/AdGuardHome`**：存储模块的启动脚本和运行时数据文件。
+- **`/data/adb/modules/AdGuardHomeForFree`**：存储模块的启动脚本和运行时数据文件。
 
 模块的配置文件也分为两部分：
 

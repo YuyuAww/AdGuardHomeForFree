@@ -71,6 +71,32 @@ migrate_adg_group() {
        "- 🔄 已将 adg_group 从 net_raw 迁移为专用 GID 65000"
 }
 
+# The module id changed from AdGuardHome to AdGuardHomeForFree.  An upgrade keeps
+# the old directory, and its service.sh would start a second inotifyd on every
+# boot (double toggles), so hand it to the root manager for removal.
+migrate_legacy_module() {
+  local legacy="/data/adb/modules/AdGuardHome"
+  [ -d "$legacy" ] && [ "$MODPATH" != "$legacy" ] || return 0
+  touch "$legacy/disable" 2>/dev/null || true
+  touch "$legacy/remove" 2>/dev/null || return 0
+  info "- 🧹 Legacy module directory AdGuardHome will be removed on reboot"        "- 🧹 旧模块目录 AdGuardHome 将在重启后自动移除"
+}
+
+# An upgrade keeps settings.conf, so MOD_PATH would still point at the old module
+# directory and update_description() would edit a file that no longer exists.
+migrate_mod_path() {
+  local cfg="$AGH_DIR/settings.conf" tmp="$AGH_DIR/settings.conf.tmp"
+  [ -f "$cfg" ] || return 0
+  grep -q '^readonly MOD_PATH="/data/adb/modules/AdGuardHome"$' "$cfg" || return 0
+  sed 's|^readonly MOD_PATH="/data/adb/modules/AdGuardHome"$|readonly MOD_PATH="/data/adb/modules/AdGuardHomeForFree"|'     "$cfg" >"$tmp" || {
+    rm -f "$tmp"
+    return 0
+  }
+  mv -f "$tmp" "$cfg"
+  chmod 0644 "$cfg" 2>/dev/null || true
+  info "- 🔄 Relinked MOD_PATH to the new module directory"        "- 🔄 已将 MOD_PATH 指向新的模块目录"
+}
+
 extract_keep_config() {
   info "- 🌈 Keeping old configuration files..." "- 🌈 保留原来的配置文件..."
   info "- 📜 Extracting script files..." "- 📜 正在解压脚本文件..."
@@ -175,5 +201,8 @@ info "- 🔐 Setting permissions..." "- 🔐 设置权限..."
 chmod +x "$BIN_DIR/AdGuardHome"
 
 chmod +x "$SCRIPT_DIR"/*.sh "$MODPATH"/*.sh
+
+migrate_mod_path
+migrate_legacy_module
 
 info "- 🎉 Installation completed, please reboot." "- 🎉 安装完成，请重启设备。"

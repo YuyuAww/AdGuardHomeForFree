@@ -23,6 +23,7 @@ In the module web UI you can:
 - **Service control**: start or stop the core with one tap, with the command output shown below.
 - **Logs**: built-in highlighted viewers for the core log and the module run history.
 - **Maintenance**: export a debug bundle with one tap and open the generated `debug.log` with the system file viewer.
+- **Subscriptions**: add, edit, delete and toggle the blocklist (`filters`) and allowlist (`whitelist_filters`) subscriptions stored in `AdGuardHome.yaml` straight from the Subscriptions tab. "Popular sources" fills in a built-in list of well-known rule URLs with one tap. Tapping Apply stops the core, backs `AdGuardHome.yaml` up as `.bak`, writes the new subscriptions and restarts the core; if the core fails to start the backup is restored
 - **Password calculator**: turn a plaintext password into the bcrypt hash required by `AdGuardHome.yaml`; copy it or write it back to the config file (a `.bak` backup is created first, and the core must be restarted for it to take effect). Available since module version `20261016` (versionCode 54).
 
 If you prefer a standalone app to manage the AdGuardHome core, try [AdGuard Home Manager](https://github.com/JGeek00/adguard-home-manager).
@@ -51,7 +52,7 @@ IPv6 DNS is handled automatically: when `ip6tables` NAT `REDIRECT` is available 
 The module uses two directories:
 
 - **`/data/adb/agh`**: AdGuardHome core files, including the binary, helper scripts and configuration.
-- **`/data/adb/modules/AdGuardHome`**: the module's boot scripts and runtime data.
+- **`/data/adb/modules/AdGuardHomeForFree`**: the module's boot scripts and runtime data.
 
 There are also two configuration files:
 

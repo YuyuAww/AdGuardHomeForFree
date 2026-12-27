@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# pack.sh - build and pack the AdGuardHomeForRoot module
+# pack.sh - build and pack the AdGuardHomeForFree module
 #
 # Download AdGuardHome binaries (linux arm64 / armv7), extract them
 # and pack Magisk/KernelSU modules:
-#   build/AdGuardHomeForRoot_arm64.zip
-#   build/AdGuardHomeForRoot_armv7.zip
+#   build/AdGuardHomeForFree_arm64.zip
+#   build/AdGuardHomeForFree_armv7.zip
 #
 # Usage:
 #   ./pack.sh [arm64|armv7|all]   # default: all
@@ -125,7 +125,7 @@ done
 echo "Packing AdGuardHome (using $ZIP_TOOL)..."
 for arch in $ARCHS; do
   binary="$BUILD_DIR/$arch/AdGuardHome/AdGuardHome"
-  output="$BUILD_DIR/AdGuardHomeForRoot_${arch}.zip"
+  output="$BUILD_DIR/AdGuardHomeForFree_${arch}.zip"
 
   if [ ! -f "$binary" ]; then
     echo "Binary not found: $binary" >&2
@@ -145,7 +145,7 @@ for arch in $ARCHS; do
   # Each architecture must fetch its own update metadata, otherwise armv7
   # devices would download the arm64 zip.  arm64 keeps the default version.json.
   if [ "$arch" = "armv7" ]; then
-    sed 's|^updateJson=.*$|updateJson=https://raw.githubusercontent.com/twoone-3/AdGuardHomeForRoot/main/version-armv7.json|' \
+    sed 's|^updateJson=.*$|updateJson=https://raw.githubusercontent.com/YuyuAww/AdGuardHomeForFree/main/version-armv7.json|' \
       "$staging/module.prop" >"$staging/module.prop.tmp"
     mv -f "$staging/module.prop.tmp" "$staging/module.prop"
   fi

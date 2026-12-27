@@ -6,6 +6,8 @@
     const historyLogPath = ii + "/history.log";
     const scriptTool = ii + "/scripts/tool.sh";
     const scriptDebug = ii + "/scripts/debug.sh";
+    const scriptFilters = ii + "/scripts/filters.sh";
+    const tmpDir = ii + "/tmp";
     const debugLogPath = ii + "/debug.log";
     const yamlPath = ii + "/bin/AdGuardHome.yaml";
 
@@ -29,12 +31,22 @@
     }
 
     const $ = id => document.getElementById(id);
-    const t = (key) => window.i18n?.t(key) || key;
+    const t = (key, vars) => {
+        let s = (window.i18n && window.i18n.t(key)) || key;
+        if (vars) {
+            Object.keys(vars).forEach((k) => {
+                s = s.split("{" + k + "}").join(vars[k]);
+            });
+        }
+        return s;
+    };
+
     let currentStatus = "checking";
     let actionBusy = false;
     let refreshBusy = false;
     let bcryptLoading = null;
     let currentTab = "settings";
+
     const elements = {
         statusText: $('status-text'),
         statusContainer: $('status-container'),
@@ -54,11 +66,11 @@
     };
 
     function showToast(msg) {
-        const t = document.createElement('div');
-        t.className = 'toast';
-        t.textContent = msg;
-        $('toast-container').appendChild(t);
-        setTimeout(() => t.remove(), 3000);
+        const el = document.createElement('div');
+        el.className = 'toast';
+        el.textContent = msg;
+        $('toast-container').appendChild(el);
+        setTimeout(() => el.remove(), 3000);
     }
 
     function escapeHtml(value) {
@@ -73,9 +85,8 @@
 
     function setToggleState(isRunning) {
         const b = elements.toggle;
-        b.classList.remove('btn-secondary');
-        b.classList.toggle('btn-primary', !isRunning);
-        b.classList.toggle('btn-danger', isRunning);
+        b.classList.toggle('btn-filled', !isRunning);
+        b.classList.toggle('btn-secondary', isRunning);
         b.textContent = t(isRunning ? 'button.stop' : 'button.start');
         b.disabled = actionBusy;
     }
@@ -200,6 +211,302 @@
         window.open(`http://${addr}`, '_blank');
     };
 
+    // ==================== 订阅源管理 ====================
+
+    const subsState = {
+        block: [],
+        allow: [],
+        section: "block",
+        dirty: false,
+        loaded: false,
+        busy: false
+    };
+    let editingIndex = -1;
+    let pendingConfirm = null;
+
+    const TRASH_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 7h12M9 7V5h6v2M8 7l1 13h6l1-13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+    function subsItems() {
+        return subsState[subsState.section];
+    }
+
+    function markDirty() {
+        subsState.dirty = true;
+        updateHint();
+    }
+
+    function updateHint() {
+        const hint = $('subs-hint');
+        if (!hint) return;
+        hint.textContent = subsState.dirty ? t('subs.unsaved') : '';
+    }
+
+    function parseSubs(text) {
+        const out = { block: [], allow: [] };
+        (text || '').split('\n').forEach((line) => {
+            if (!line.trim()) return;
+            const p = line.split('\t');
+            if (p.length < 5) return;
+            const section = p[0] === 'allow' ? 'allow' : 'block';
+            out[section].push({
+                enabled: p[1] === '1',
+                name: p[2] || '',
+                url: p[3] || '',
+                id: parseInt(p[4], 10) || 0
+            });
+        });
+        return out;
+    }
+
+    async function loadSubs() {
+        const res = await exec(`'${scriptFilters}' read 2>/dev/null`);
+        if (res.e !== 0) {
+            showToast(t('subs.read_fail'));
+        }
+        const parsed = parseSubs(res.s);
+        subsState.block = parsed.block;
+        subsState.allow = parsed.allow;
+        subsState.loaded = true;
+        subsState.dirty = false;
+        renderSubs();
+    }
+
+    function renderSubs() {
+        const list = subsItems();
+        const box = $('subs-list');
+        box.textContent = '';
+        $('subs-empty').classList.toggle('hidden', list.length > 0);
+
+        list.forEach((item, idx) => {
+            const row = document.createElement('div');
+            row.className = 'sub-row' + (item.enabled ? '' : ' disabled');
+
+            const main = document.createElement('button');
+            main.type = 'button';
+            main.className = 'sub-main';
+            const nm = document.createElement('span');
+            nm.className = 'sub-name';
+            nm.textContent = item.name || item.url;
+            const u = document.createElement('span');
+            u.className = 'sub-url';
+            u.textContent = item.url;
+            main.append(nm, u);
+            main.onclick = () => openSubDialog(idx);
+
+            const sw = document.createElement('label');
+            sw.className = 'switch';
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.checked = item.enabled;
+            cb.setAttribute('aria-label', t('subs.toggle'));
+            cb.onchange = () => {
+                item.enabled = cb.checked;
+                markDirty();
+                renderSubs();
+            };
+            const track = document.createElement('span');
+            track.className = 'switch-track';
+            sw.append(cb, track);
+
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'icon-btn danger';
+            del.setAttribute('aria-label', t('subs.delete'));
+            del.innerHTML = TRASH_SVG;
+            del.onclick = () => askDelete(idx);
+
+            row.append(main, sw, del);
+            box.appendChild(row);
+        });
+
+        updateHint();
+    }
+
+    function closeSheets() {
+        document.querySelectorAll('.sheet').forEach((el) => el.classList.add('hidden'));
+        $('scrim').classList.add('hidden');
+    }
+
+    function openSheet(id) {
+        closeSheets();
+        $(id).classList.remove('hidden');
+        $('scrim').classList.remove('hidden');
+    }
+
+    function openSubDialog(index, name, url) {
+        editingIndex = typeof index === 'number' ? index : -1;
+        const item = editingIndex >= 0 ? subsItems()[editingIndex] : null;
+        $('sub-dialog-title').textContent = t(item ? 'subs.edit_title' : 'subs.add_title');
+        $('sub-name').value = item ? item.name : (name || '');
+        $('sub-url').value = item ? item.url : (url || '');
+        openSheet('sub-dialog');
+        setTimeout(() => $('sub-name').focus(), 60);
+    }
+
+    function validUrl(value) {
+        return /^https?:\/\/\S+$/i.test(value);
+    }
+
+    function saveSub() {
+        const name = $('sub-name').value.trim();
+        const url = $('sub-url').value.trim();
+        if (!name) { showToast(t('subs.need_name')); return; }
+        if (!url) { showToast(t('subs.need_url')); return; }
+        if (!validUrl(url)) { showToast(t('subs.bad_url')); return; }
+
+        const duplicate = subsItems().some((it, i) => i !== editingIndex && it.url === url);
+        if (duplicate) { showToast(t('subs.dup')); return; }
+
+        if (editingIndex >= 0) {
+            const item = subsItems()[editingIndex];
+            item.name = name;
+            item.url = url;
+            showToast(t('subs.saved'));
+        } else {
+            subsItems().push({ enabled: true, name: name, url: url, id: nextId() });
+            showToast(t('subs.added'));
+        }
+        markDirty();
+        renderSubs();
+        closeSheets();
+    }
+
+    function nextId() {
+        let max = 0;
+        subsState.block.concat(subsState.allow).forEach((it) => {
+            if (it.id > max) max = it.id;
+        });
+        if (!max) max = 1000;
+        return max + 1;
+    }
+
+    function askDelete(index) {
+        const item = subsItems()[index];
+        pendingConfirm = () => {
+            subsItems().splice(index, 1);
+            markDirty();
+            renderSubs();
+            showToast(t('subs.deleted'));
+        };
+        $('confirm-title').textContent = t('subs.delete_title');
+        $('confirm-msg').textContent = t('subs.delete_msg', { name: item.name || item.url });
+        $('confirm-ok').textContent = t('common.delete');
+        openSheet('confirm-dialog');
+    }
+
+    function openPresets() {
+        const items = (window.AGH_PRESETS && window.AGH_PRESETS[subsState.section]) || [];
+        const box = $('preset-list');
+        box.textContent = '';
+        const lang = (window.i18n && window.i18n.lang) || 'en';
+
+        items.forEach((p) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'preset-item';
+            const n = document.createElement('span');
+            n.className = 'preset-name';
+            n.textContent = p.name;
+            const note = document.createElement('span');
+            note.className = 'preset-note';
+            note.textContent = (p.note && (p.note[lang] || p.note.en)) || p.url;
+            b.append(n, note);
+            // Fill the form only: nothing is added until the user taps Save.
+            b.onclick = () => {
+                closeSheets();
+                openSubDialog(-1, p.name, p.url);
+            };
+            box.appendChild(b);
+        });
+        openSheet('preset-sheet');
+    }
+
+    function yamlQuote(value) {
+        return '"' + String(value).replace(/\\/g, '\\\\').replace(/"/g, '\\"') + '"';
+    }
+
+    function buildFragment(section) {
+        const key = section === 'block' ? 'filters' : 'whitelist_filters';
+        const list = subsState[section];
+        if (!list.length) return key + ': []\n';
+
+        let out = key + ':\n';
+        list.forEach((item) => {
+            out += '  - enabled: ' + (item.enabled ? 'true' : 'false') + '\n';
+            out += '    url: ' + yamlQuote(item.url) + '\n';
+            out += '    name: ' + yamlQuote(item.name) + '\n';
+            out += '    id: ' + (item.id || nextId()) + '\n';
+        });
+        return out;
+    }
+
+    // Single-quote the YAML fragment for sh: the only special character left
+    // after this escape is the single quote itself.
+    function shellQuote(text) {
+        return "'" + String(text).replace(/'/g, "'\\''") + "'";
+    }
+
+    async function applySubs() {
+        if (subsState.busy) return;
+        subsState.busy = true;
+
+        const btn = $('btn-subs-apply');
+        const hint = $('subs-hint');
+        btn.disabled = true;
+        const original = btn.textContent;
+        btn.textContent = t('subs.applying');
+        hint.textContent = t('subs.applying');
+
+        const cmd = `mkdir -p '${tmpDir}' && ` +
+            `printf '%s' ${shellQuote(buildFragment('block'))} > '${tmpDir}/filters.frag' && ` +
+            `printf '%s' ${shellQuote(buildFragment('allow'))} > '${tmpDir}/whitelist.frag' && ` +
+            `${scriptFilters} apply 2>&1`;
+
+        try {
+            const res = await exec(cmd);
+            let out = (res.s + res.r).trim();
+            if (!out) out = t('action.no_output');
+            showActionOutput(`$ filters.sh apply\n` + out);
+
+            const ok = res.e === 0;
+            await refresh();
+            await loadSubs();
+            // loadSubs() re-renders and clears the hint, so set the result after it.
+            hint.textContent = ok ? t('subs.apply_ok') : t('subs.apply_fail');
+            showToast(hint.textContent);
+        } finally {
+            subsState.busy = false;
+            btn.disabled = false;
+            btn.textContent = original;
+        }
+    }
+
+    document.querySelectorAll('[data-subs]').forEach((b) => {
+        b.onclick = () => {
+            subsState.section = b.dataset.subs;
+            document.querySelectorAll('[data-subs]').forEach((el) => el.classList.remove('active'));
+            document.querySelectorAll(`[data-subs="${subsState.section}"]`).forEach((el) => el.classList.add('active'));
+            renderSubs();
+        };
+    });
+
+    $('btn-subs-add').onclick = () => openSubDialog(-1);
+    $('btn-subs-presets').onclick = openPresets;
+    $('btn-subs-apply').onclick = applySubs;
+    $('sub-cancel').onclick = closeSheets;
+    $('sub-save').onclick = saveSub;
+    $('preset-close').onclick = closeSheets;
+    $('scrim').onclick = closeSheets;
+    $('confirm-cancel').onclick = () => { pendingConfirm = null; closeSheets(); };
+    $('confirm-ok').onclick = () => {
+        const fn = pendingConfirm;
+        pendingConfirm = null;
+        closeSheets();
+        if (fn) fn();
+    };
+
+    // ==================== bcrypt ====================
+
     // bcrypt.js 只在“密码计算”页用到，首次进入该页时再按需加载
     function ensureBcrypt() {
         if (window.bcrypt) return Promise.resolve(true);
@@ -231,6 +538,10 @@
             elements.pageTitle.textContent = t('tab.' + tab);
 
             if (tab === 'logs') loadLog();
+            if (tab === 'subs') {
+                if (!subsState.loaded) loadSubs();
+                else renderSubs();
+            }
             if (tab === 'password') {
                 ensureBcrypt();
                 loadYamlUser();
@@ -248,18 +559,14 @@
             return;
         }
 
-        // Apply simple highlighting
         const lines = res.s.split('\n').map(line => {
             if (!line.trim()) return "";
             // Escape log text first; the highlight spans below are ours.
             line = escapeHtml(line);
-            // Highlight Timestamps
             line = line.replace(/^(\d{4}[-/]\d{2}[-/]\d{2}\s\d{2}:\d{2}:\d{2}(\.\d+)?)/, '<span style="color:#888">$1</span>');
-            // Highlight Levels
             line = line.replace(/\[(info|INFO|debug|DEBUG)\]/, '[<span style="color:#4CAF50">$1</span>]');
             line = line.replace(/\[(warn|WARN|warning|WARNING)\]/, '[<span style="color:#FFC107">$1</span>]');
             line = line.replace(/\[(error|ERROR|fatal|FATAL)\]/, '[<span style="color:#F44336">$1</span>]');
-            // Status icons in history log
             line = line.replace(/(🟢|🔴|🧹|LOG)/g, '<span style="filter:drop-shadow(0 0 2px rgba(255,255,255,0.3))">$1</span>');
             return `<div>${line}</div>`;
         });
@@ -286,7 +593,6 @@
     };
 
     $('btn-open-debug').onclick = async () => {
-        // Use system action to open the file instead of internal viewer
         await exec(`am start -a android.intent.action.VIEW -d "file://${debugLogPath}" -t "text/plain" || am start -a android.intent.action.VIEW -d "content://com.android.externalstorage.documents/document/primary%3A${debugLogPath.replace(/^\/data\/adb\//, 'adb/')}" -t "text/plain"`);
         showToast(t("toast.opening_file"));
     };
@@ -307,7 +613,7 @@
     };
 
     // bcrypt 哈希形如 $2b$12$<22 字符盐><31 字符摘要>
-    const HASH_RE = /^\$2[abxy]\$[0-9]{2}\$[./A-Za-z0-9]{53}$/;
+    const HASH_RE = /^\$2[abxy]\$[0-9]{2}\$[.\/A-Za-z0-9]{53}$/;
     let pwBusy = false;
     let pwApplyArmed = 0;
 
@@ -500,6 +806,8 @@
         if (elements.logContent.textContent === t("toast.no_logs")) {
             elements.logContent.textContent = t("logs.waiting");
         }
+
+        if (subsState.loaded) renderSubs();
     });
 
     if (It) {

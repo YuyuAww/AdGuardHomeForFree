@@ -1,4 +1,4 @@
-name: Pack AdGuardHomeForRoot
+name: Pack AdGuardHomeForFree
 
 on:
   workflow_dispatch:
@@ -41,6 +41,6 @@ jobs:
         with:
           body_path: ${{ github.workspace }}/changelog.md
           files: |
-            build/AdGuardHomeForRoot_arm64.zip
-            build/AdGuardHomeForRoot_armv7.zip
+            build/AdGuardHomeForFree_arm64.zip
+            build/AdGuardHomeForFree_armv7.zip
           fail_on_unmatched_files: true

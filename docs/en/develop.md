@@ -43,7 +43,7 @@ The script then automatically:
 
 1. Creates the `build` directory if needed.
 2. Downloads and caches the latest AdGuardHome (skipped when `build` already has it).
-3. Packs AdGuardHome and the contents of `src/` into a ZIP (`build/AdGuardHomeForRoot_<arch>.zip`).
+3. Packs AdGuardHome and the contents of `src/` into a ZIP (`build/AdGuardHomeForFree_<arch>.zip`).
 
 The resulting ZIP mirrors the layout of `src/`, with the AdGuardHome binary at `bin/AdGuardHome`. Because AdGuardHome is kept in `build`, repeated runs do not download it again.
 

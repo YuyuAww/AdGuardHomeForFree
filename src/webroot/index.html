@@ -3,8 +3,10 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="color-scheme" content="light dark">
     <title>AdGuardHome Config</title>
+    <link rel="stylesheet" href="./internal/insets.css">
     <link rel="stylesheet" href="./assets/style.css">
 </head>
 
@@ -12,212 +14,281 @@
 
     <div id="toast-container" class="toast-wrap"></div>
 
-    <div class="page-head">
-        <h2 id="page-title" class="page-title" data-i18n="tab.settings">Settings</h2>
-        <select id="lang-switch" class="lang-select">
-            <option value="en">EN</option>
-            <option value="zh">ZH</option>
-            <option value="pt-BR">PT-BR</option>
-            <option value="pt-PT">PT-PT</option>
-        </select>
-    </div>
-
-    <section class="status-row" id="status-container">
-        <div class="status-info">
-            <span class="dot"></span>
-            <div class="status-copy">
-                <span id="status-text" data-i18n="status.checking" class="status-text">
-                    Checking...
-                </span>
-                <span id="pid-badge" class="hidden pid-badge"></span>
+    <header class="top-bar">
+        <div class="top-bar-inner">
+            <div class="brand">
+                <h1 id="page-title" class="page-title" data-i18n="tab.settings">Settings</h1>
+                <span class="brand-sub" data-i18n="app.subtitle">AdGuardHomeForFree</span>
             </div>
+            <select id="lang-switch" class="lang-select">
+                <option value="en">EN</option>
+                <option value="zh">ZH</option>
+                <option value="pt-BR">PT-BR</option>
+                <option value="pt-PT">PT-PT</option>
+            </select>
+        </div>
+    </header>
+
+    <main class="content">
+
+        <div id="tab-settings" class="tab-content active">
+
+            <section class="status-card" id="status-container">
+                <div class="status-copy">
+                    <span class="dot"></span>
+                    <div class="status-texts">
+                        <span id="status-text" class="status-text" data-i18n="status.checking">Checking...</span>
+                        <span id="pid-badge" class="pid-badge hidden"></span>
+                    </div>
+                </div>
+                <button class="btn btn-filled btn-compact" id="btn-toggle" data-i18n="status.checking" disabled>
+                    Checking...
+                </button>
+            </section>
+
+            <button class="panel-card" id="btn-link-panel" type="button">
+                <span class="panel-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M14 4h6v6M20 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </span>
+                <span class="panel-body">
+                    <span class="panel-title" data-i18n="button.panel">Open AdGuardHome Panel</span>
+                    <span class="panel-desc" data-i18n="panel.desc">Native dashboard of the local instance</span>
+                </span>
+                <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
+
+            <section class="card">
+
+                <h2 class="card-title" data-i18n="settings.title">Traffic Redirection</h2>
+
+                <div class="setting-row">
+                    <div class="setting-text">
+                        <div class="setting-label" data-i18n="settings.enable_iptables">Enable iptables</div>
+                        <div class="desc" data-i18n="settings.enable_iptables_desc">
+                            Automatically redirect DNS traffic at system level
+                        </div>
+                    </div>
+                    <label class="switch">
+                        <input type="checkbox" id="conf-enable_iptables">
+                        <span class="switch-track"></span>
+                    </label>
+                </div>
+
+                <div class="field">
+                    <label data-i18n="settings.redir_port">DNS Redirect Port</label>
+                    <input type="number" class="input" id="conf-redir_port" placeholder="5591">
+                </div>
+
+                <div class="field">
+                    <label data-i18n="settings.user">Runtime User (UID)</label>
+                    <input type="text" class="input" id="conf-adg_user" placeholder="root">
+                </div>
+
+                <div class="field">
+                    <label data-i18n="settings.group">Runtime Group (GID)</label>
+                    <input type="text" class="input" id="conf-adg_group" placeholder="65000">
+                </div>
+
+                <div class="field">
+                    <label data-i18n="settings.ignore_uid_list">Bypass UIDs</label>
+                    <input type="text" class="input" id="conf-ignore_uid_list" placeholder="1052 dns_tether" spellcheck="false">
+                    <div class="desc" data-i18n="settings.ignore_uid_list_desc">
+                        Processes that reach DNS directly, separated by spaces
+                    </div>
+                </div>
+
+                <button class="btn btn-filled btn-full" id="btn-save" data-i18n="button.save">
+                    Save &amp; Apply Configuration
+                </button>
+
+            </section>
+
         </div>
 
-        <button class="btn btn-secondary btn-compact" id="btn-toggle" data-i18n="status.checking" disabled>
-            Checking...
-        </button>
+        <div id="tab-subs" class="tab-content">
+
+            <div class="segmented" role="tablist">
+                <button type="button" class="segment active" data-subs="block" data-i18n="subs.block">
+                    Blocklists
+                </button>
+                <button type="button" class="segment" data-subs="allow" data-i18n="subs.allow">
+                    Allowlist
+                </button>
+            </div>
+
+            <div id="subs-list" class="subs-list"></div>
+
+            <div id="subs-empty" class="subs-empty hidden" data-i18n="subs.empty">
+                No subscriptions yet.
+            </div>
+
+            <div class="subs-actions">
+                <button type="button" class="btn btn-tonal" id="btn-subs-add" data-i18n="subs.add">
+                    Add subscription
+                </button>
+                <button type="button" class="btn btn-text" id="btn-subs-presets" data-i18n="subs.presets">
+                    Popular sources
+                </button>
+            </div>
+
+            <div class="apply-bar">
+                <div class="apply-hint" id="subs-hint"></div>
+                <div class="desc" data-i18n="subs.hint">
+                    Applying stops the core, backs up AdGuardHome.yaml as .bak, writes the new subscriptions and restarts it.
+                </div>
+                <button type="button" class="btn btn-filled btn-full" id="btn-subs-apply" data-i18n="subs.apply">
+                    Apply
+                </button>
+            </div>
+
+        </div>
+
+        <div id="tab-logs" class="tab-content">
+
+            <div class="btn-row log-toolbar">
+
+                <button class="btn btn-secondary active btn-sm" data-log="bin" data-i18n="logs.core">
+                    Core Log
+                </button>
+
+                <button class="btn btn-secondary btn-sm" data-log="module" data-i18n="logs.history">
+                    History
+                </button>
+
+                <button class="btn btn-secondary btn-sm" id="btn-refresh-log" data-i18n="logs.refresh">
+                    Refresh
+                </button>
+
+            </div>
+
+            <div id="log-content" data-i18n="logs.waiting">
+                Waiting for logs...
+            </div>
+
+            <div class="btn-row maint-row">
+                <button class="btn btn-secondary btn-sm" id="btn-debug" data-i18n="tools.generate_debug">
+                    Generate Debug Log
+                </button>
+
+                <button class="btn btn-secondary btn-sm" id="btn-open-debug" data-i18n="tools.open_debug">
+                    Open Debug Log
+                </button>
+            </div>
+
+        </div>
+
+        <div id="tab-password" class="tab-content">
+
+            <section class="card">
+
+                <h2 class="card-title" data-i18n="password.title">AdGuardHome Password</h2>
+
+                <div class="desc" data-i18n="password.desc">
+                    Generate the bcrypt hash for the users[].password field of AdGuardHome.yaml.
+                </div>
+
+                <div class="field">
+                    <label data-i18n="password.user">Username</label>
+                    <input type="text" class="input" id="pw-user" placeholder="root" spellcheck="false" autocomplete="off">
+                </div>
+
+                <div class="field">
+                    <label data-i18n="password.plain">New Password</label>
+                    <input type="password" class="input" id="pw-plain" data-i18n-placeholder="password.plain_ph" autocomplete="new-password" spellcheck="false">
+                </div>
+
+                <div class="field">
+                    <label data-i18n="password.confirm">Confirm Password</label>
+                    <input type="password" class="input" id="pw-confirm" data-i18n-placeholder="password.confirm_ph" autocomplete="new-password" spellcheck="false">
+                </div>
+
+                <div class="field">
+                    <label data-i18n="password.cost">Cost Factor</label>
+                    <input type="number" class="input" id="pw-cost" min="4" max="16" step="1" value="12">
+                </div>
+
+                <div class="btn-row field-row">
+                    <button class="btn btn-filled" id="btn-pw-generate" data-i18n="password.generate">
+                        Generate Hash
+                    </button>
+
+                    <button class="btn btn-secondary" id="btn-pw-clear" data-i18n="password.clear">
+                        Clear
+                    </button>
+                </div>
+
+                <div class="field">
+                    <label data-i18n="password.result">bcrypt Hash</label>
+                    <textarea class="input textarea-mono" id="pw-result" rows="2" readonly spellcheck="false"></textarea>
+                </div>
+
+                <div class="btn-row field-row">
+                    <button class="btn btn-secondary" id="btn-pw-copy" data-i18n="password.copy">
+                        Copy
+                    </button>
+
+                    <button class="btn btn-tonal" id="btn-pw-apply" data-i18n="password.apply">
+                        Write to Config
+                    </button>
+                </div>
+
+                <div class="desc" id="pw-status"></div>
+
+                <div class="desc" data-i18n="password.hint">
+                    The hash is computed locally in this page.
+                </div>
+
+            </section>
+
+        </div>
+
+        <!-- 命令行输出：默认隐藏，只在启动/停止/应用订阅后出现 -->
+        <pre id="action-output" class="action-output hidden"></pre>
+
+    </main>
+
+    <div id="scrim" class="scrim hidden"></div>
+
+    <section id="sub-dialog" class="sheet hidden" role="dialog" aria-modal="true">
+        <h2 id="sub-dialog-title" class="sheet-title">Add subscription</h2>
+
+        <div class="field">
+            <label data-i18n="subs.name">Name</label>
+            <input type="text" class="input" id="sub-name" data-i18n-placeholder="subs.name_ph" autocomplete="off">
+        </div>
+
+        <div class="field">
+            <label data-i18n="subs.url">Subscription URL</label>
+            <input type="url" class="input" id="sub-url" data-i18n-placeholder="subs.url_ph" inputmode="url" spellcheck="false" autocomplete="off">
+        </div>
+
+        <div class="sheet-actions">
+            <button type="button" class="btn btn-text" id="sub-cancel" data-i18n="subs.cancel">Cancel</button>
+            <button type="button" class="btn btn-filled" id="sub-save" data-i18n="subs.save">Save</button>
+        </div>
     </section>
 
-    <pre id="action-output" class="action-output hidden"></pre>
-
-    <button class="link-row" id="btn-link-panel" type="button">
-        <svg class="link-row-icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M14 4h6v6M20 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-            <path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <span data-i18n="button.panel">Open AdGuardHome Panel</span>
-        <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m9 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-    </button>
-
-
-    <div id="tab-settings" class="tab-content active">
-
-        <div class="card">
-
-            <h3 data-i18n="settings.title">
-                Traffic Redirection
-            </h3>
-
-            <div class="setting-row flex-between">
-                <div>
-                    <div data-i18n="settings.enable_iptables">
-                        Enable iptables
-                    </div>
-
-                    <div data-i18n="settings.enable_iptables_desc" class="desc">
-                        Automatically redirect DNS traffic at system level
-                    </div>
-                </div>
-
-                <input type="checkbox" id="conf-enable_iptables" class="checkbox">
-            </div>
-
-            <div class="field">
-                <label data-i18n="settings.redir_port">
-                    DNS Redirect Port
-                </label>
-                <input type="number" class="input" id="conf-redir_port" placeholder="5591">
-            </div>
-
-            <div class="field">
-                <label data-i18n="settings.user">
-                    Runtime User (UID)
-                </label>
-                <input type="text" class="input" id="conf-adg_user" placeholder="root">
-            </div>
-
-            <div class="field">
-                <label data-i18n="settings.group">
-                    Runtime Group (GID)
-                </label>
-                <input type="text" class="input" id="conf-adg_group" placeholder="65000">
-            </div>
-
-            <div class="field">
-                <label data-i18n="settings.ignore_uid_list">
-                    Bypass UIDs
-                </label>
-                <input type="text" class="input" id="conf-ignore_uid_list" placeholder="1052 dns_tether" spellcheck="false">
-                <div class="desc" data-i18n="settings.ignore_uid_list_desc">
-                    Processes that reach DNS directly, separated by spaces
-                </div>
-            </div>
-
-            <button class="btn btn-primary btn-full" id="btn-save" data-i18n="button.save">
-                Save & Apply Configuration
-            </button>
-
+    <section id="preset-sheet" class="sheet hidden" role="dialog" aria-modal="true">
+        <h2 class="sheet-title" data-i18n="subs.preset_title">Popular sources</h2>
+        <div id="preset-list" class="preset-list"></div>
+        <div class="sheet-actions">
+            <button type="button" class="btn btn-text" id="preset-close" data-i18n="subs.cancel">Cancel</button>
         </div>
-    </div>
+    </section>
 
-    <div id="tab-logs" class="tab-content">
-
-        <div class="btn-row log-btn-row">
-
-            <button class="btn btn-secondary active btn-sm" data-log="bin" data-i18n="logs.core">
-                Core Log
-            </button>
-
-            <button class="btn btn-secondary btn-sm" data-log="module" data-i18n="logs.history">
-                History
-            </button>
-
-            <button class="btn btn-secondary btn-sm" id="btn-refresh-log" data-i18n="logs.refresh">
-                Refresh
-            </button>
-
+    <section id="confirm-dialog" class="sheet hidden" role="dialog" aria-modal="true">
+        <h2 id="confirm-title" class="sheet-title"></h2>
+        <p id="confirm-msg" class="sheet-text"></p>
+        <div class="sheet-actions">
+            <button type="button" class="btn btn-text" id="confirm-cancel">Cancel</button>
+            <button type="button" class="btn btn-danger-filled" id="confirm-ok">Delete</button>
         </div>
-
-        <div id="log-content" data-i18n="logs.waiting">
-            Waiting for logs...
-        </div>
-
-        <div class="btn-row maint-row">
-            <button class="btn btn-secondary btn-sm" id="btn-debug" data-i18n="tools.generate_debug">
-                Generate Debug Log
-            </button>
-
-            <button class="btn btn-secondary btn-sm" id="btn-open-debug" data-i18n="tools.open_debug">
-                Open Debug Log
-            </button>
-        </div>
-
-    </div>
-
-    <div id="tab-password" class="tab-content">
-
-        <div class="card">
-
-            <div class="desc" data-i18n="password.desc">
-                Generate the bcrypt hash for the users[].password field of AdGuardHome.yaml.
-            </div>
-
-            <div class="field">
-                <label data-i18n="password.user">
-                    Username
-                </label>
-                <input type="text" class="input" id="pw-user" placeholder="root" spellcheck="false" autocomplete="off">
-            </div>
-
-            <div class="field">
-                <label data-i18n="password.plain">
-                    New Password
-                </label>
-                <input type="password" class="input" id="pw-plain" data-i18n-placeholder="password.plain_ph" autocomplete="new-password" spellcheck="false">
-            </div>
-
-            <div class="field">
-                <label data-i18n="password.confirm">
-                    Confirm Password
-                </label>
-                <input type="password" class="input" id="pw-confirm" data-i18n-placeholder="password.confirm_ph" autocomplete="new-password" spellcheck="false">
-            </div>
-
-            <div class="field">
-                <label data-i18n="password.cost">
-                    Cost Factor
-                </label>
-                <input type="number" class="input" id="pw-cost" min="4" max="16" step="1" value="12">
-            </div>
-
-            <div class="btn-row">
-                <button class="btn btn-primary" id="btn-pw-generate" data-i18n="password.generate">
-                    Generate Hash
-                </button>
-
-                <button class="btn btn-secondary" id="btn-pw-clear" data-i18n="password.clear">
-                    Clear
-                </button>
-            </div>
-
-            <div class="field">
-                <label data-i18n="password.result">
-                    bcrypt Hash
-                </label>
-                <textarea class="input textarea-mono" id="pw-result" rows="2" readonly spellcheck="false"></textarea>
-            </div>
-
-            <div class="btn-row">
-                <button class="btn btn-secondary" id="btn-pw-copy" data-i18n="password.copy">
-                    Copy
-                </button>
-
-                <button class="btn btn-secondary" id="btn-pw-apply" data-i18n="password.apply">
-                    Write to Config
-                </button>
-            </div>
-
-            <div class="desc" id="pw-status"></div>
-
-            <div class="desc" data-i18n="password.hint">
-                The hash is computed locally in this page.
-            </div>
-
-        </div>
-
-    </div>
+    </section>
 
     <nav class="bottom-nav">
         <div class="bottom-nav-inner">
@@ -228,6 +299,14 @@
                     <circle cx="9" cy="16" r="2" fill="none" stroke="currentColor" stroke-width="1.8"/>
                 </svg>
                 <span data-i18n="tab.settings">Settings</span>
+            </button>
+
+            <button class="nav-item" data-tab="subs" type="button">
+                <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 6h16M4 12h16M4 18h9" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+                    <circle cx="18" cy="18" r="2.2" fill="none" stroke="currentColor" stroke-width="1.8"/>
+                </svg>
+                <span data-i18n="tab.subs">Subscriptions</span>
             </button>
 
             <button class="nav-item" data-tab="logs" type="button">
@@ -252,6 +331,7 @@
     <script src="./assets/locales/pt-BR.js"></script>
     <script src="./assets/locales/pt-PT.js"></script>
     <script src="./assets/i18n.js"></script>
+    <script src="./assets/presets.js"></script>
     <script src="./assets/index.js"></script>
 
 </body>
